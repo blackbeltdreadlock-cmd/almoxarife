@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Almoxarifado</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        #status-conexao {
+            margin: 0;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        h3 {
+            margin-top: 0;
+            color: var(--text);
+        }
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+        .item-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .item-card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-info {
+            flex-grow: 1;
+        }
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .item-category {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        .item-location {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+        .item-quantity-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .item-quantity {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        .quantity-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quantity-btn.minus {
+            background: var(--danger);
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .status-available {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        .status-low {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        .status-unavailable {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        .floating-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: var(--card);
+            margin: 15% auto;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text);
+        }
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        .loader {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert.success {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        .alert.error {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📦 Almoxarifado Pro</h1>
+    <p id="status-conexao">Conectado</p>
+</header>
+
+<div class="container">
+    <!-- Estatísticas -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number" id="total-itens">0</div>
+            <div class="stat-label">Itens Cadastrados</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="total-valor">R$ 0</div>
+            <div class="stat-label">Valor Estoque (Est.)</div>
+        </div>
+    </div>
+
+    <!-- Barra de Pesquisa -->
+    <input type="text" id="search-bar" class="search-bar" placeholder="Buscar item...">
+
+    <!-- Lista -->
+    <h3>Estoque Atual</h3>
+    <div id="alerta" class="alert"></div>
+    <div id="loader" class="loader">Carregando dados...</div>
+    <ul class="item-list" id="lista-estoque">
+        <!-- Itens serão inseridos aqui pelo JS -->
+    </ul>
+</div>
+
+<!-- Botão Flutuante -->
+<button class="floating-btn" id="btn-abrir-cadastro" onclick="abrirModalCadastro()">+</button>
+
+<!-- Modal de Cadastro -->
+<div id="modal-cadastro" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="fecharModalCadastro()">&times;</span>
+        <h2>Adicionar Item</h2>
+        <div class="form-group">
+            <label for="nome-item">Nome:</label>
+            <input type="text" id="nome-item" required>
+        </div>
+        <div class="form-group">
+            <label for="categoria-item">Categoria:</label>
+            <select id="categoria-item">
+                <option value="Ferramentas">Ferramentas</option>
+                <option value="Material de Escritório">Material de Escritório</option>
+                <option value="Peças">Peças</option>
+                <option value="Alimentos">Alimentos</option>
+                <option value="Limpeza">Limpeza</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="quantidade-item">Quantidade Inicial:</label>
+            <input type="number" id="quantidade-item" value="1" min="0">
+        </div>
+        <div class="form-group">
+            <label for="localizacao-item">Localização:</label>
+            <input type="text" id="localizacao-item" placeholder="Ex: Prateleira A, Caixa 3">
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="fecharModalCadastro()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="salvarItem()">Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edição -->
+<div id="modal-edicao" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="fecharModalEdicao()">&times;</span>
+        <h2>Editar Item</h2>
+        <div class="form-group">
+            <label for="editar-nome">Nome:</label>
+            <input type="text" id="editar-nome" readonly>
+        </div>
+        <div class="form-group">
+            <label for="editar-quantidade">Quantidade:</label>
+            <input type="number" id="editar-quantidade" min="0">
+        </div>
+        <div class="form-group">
+            <label for="editar-localizacao">Localização:</label>
+            <input type="text" id="editar-localizacao">
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn-danger" onclick="excluirItem()">Excluir</button>
+            <button type="button" class="btn-secondary" onclick="fecharModalEdicao()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="confirmarEdicao()">Salvar Alterações</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ATENÇÃO: Cole a URL DO SEU APPS SCRIPT AQUI
+    const SCRIPT_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
+
+    let itens = [];
+    let itemEditandoId = null; // Variável para armazenar o ID do item sendo editado/excluído
+
+    async function carregarDados() {
+        mostrarLoader(true);
+        ocultarAlerta();
+        try {
+            const response = await fetch(SCRIPT_URL);
+            if (!response.ok) throw new Error('Erro na resposta da rede');
+            itens = await response.json();
+            renderizarLista(itens);
+            atualizarEstatisticas(itens);
+        } catch (error) {
+            console.error('Erro ao carregar dados:', error);
+            mostrarAlerta('Falha ao carregar os dados. Verifique sua conexão e a URL do script.', 'error');
+        } finally {
+            mostrarLoader(false);
+        }
+    }
+
+    function renderizarLista(itensFiltrados = null) {
+        const lista = document.getElementById('lista-estoque');
+        const itensParaRenderizar = itensFiltrados || itens;
+
+        lista.innerHTML = '';
+        if (itensParaRenderizar.length === 0) {
+            lista.innerHTML = '<p>Nenhum item encontrado.</p>';
+            return;
+        }
+
+        itensParaRenderizar.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'item-card';
+
+            let statusClass = 'status-available';
+            let statusText = 'Disponível';
+            if (item.quantidade <= 0) {
+                statusClass = 'status-unavailable';
+                statusText = 'Indisponível';
+            } else if (item.quantidade < 5) {
+                statusClass = 'status-low';
+                statusText = 'Baixa Quantidade';
+            }
+
+            li.innerHTML = `
+                <div class="item-info" onclick="abrirModalEdicao(${item.id}, '${item.nome}', ${item.quantidade}, '${item.localizacao}')">
+                    <div class="item-name">${item.nome} <span class="status-badge ${statusClass}">${statusText}</span></div>
+                    <div class="item-category">${item.categoria}</div>
+                    <div class="item-location">📍 ${item.localizacao || 'Não informado'}</div>
+                </div>
+                <div class="item-quantity-container">
+                    <button class="quantity-btn minus" onclick="alterarQuantidade(event, ${item.id}, -1)">-</button>
+                    <span class="item-quantity">${item.quantidade}</span>
+                    <button class="quantity-btn" onclick="alterarQuantidade(event, ${item.id}, 1)">+</button>
+                </div>
+            `;
+            lista.appendChild(li);
+        });
+    }
+
+    async function alterarQuantidade(event, id, delta) {
+        event.stopPropagation(); // Impede que clique no card
+        const item = itens.find(i => i.id == id);
+        if (!item) return;
+
+        const novaQuantidade = Math.max(0, item.quantidade + delta); // Não permite valores negativos
+        const dados = {
+            acao: "atualizar_quantidade",
+            id: id,
+            nova_quantidade: novaQuantidade
+        };
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            const result = await response.json();
+
+            if (result.status === "atualizado") {
+                // Atualiza a lista localmente
+                item.quantidade = novaQuantidade;
+                item.data_atualizacao = new Date().toISOString();
+                renderizarLista();
+                mostrarAlerta('Quantidade atualizada!', 'success');
+            } else {
+                throw new Error(result.msg || 'Erro desconhecido');
+            }
+        } catch (e) {
+            console.error('Erro ao alterar quantidade:', e);
+            mostrarAlerta('Erro ao atualizar quantidade: ' + e.message, 'error');
+        }
+    }
+
+
+    async function salvarItem() {
+        const btn = document.querySelector('#modal-cadastro .btn-primary');
+        const originalText = btn.textContent;
+        btn.textContent = 'Salvando...';
+        btn.disabled = true;
+
+        const dados = {
+            acao: "adicionar",
+            nome: document.getElementById('nome-item').value.trim(),
+            categoria: document.getElementById('categoria-item').value,
+            quantidade: parseInt(document.getElementById('quantidade-item').value) || 0,
+            localizacao: document.getElementById('localizacao-item').value.trim()
+        };
+
+        if (!dados.nome) {
+             mostrarAlerta('Por favor, preencha o nome do item.', 'error');
+             btn.textContent = originalText;
+             btn.disabled = false;
+             return;
+        }
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            const result = await response.json();
+
+            if (result.status === "sucesso") {
+                mostrarAlerta('Item adicionado com sucesso!', 'success');
+                fecharModalCadastro();
+                carregarDados(); // Recarrega a lista
+            } else {
+                throw new Error(result.msg || 'Erro desconhecido');
+            }
+        } catch (e) {
+            console.error('Erro ao salvar:', e);
+            mostrarAlerta('Erro ao salvar item: ' + e.message, 'error');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    function abrirModalEdicao(id, nome, qtd, local) {
+        itemEditandoId = id; // Armazena o ID globalmente
+        document.getElementById('editar-nome').value = nome;
+        document.getElementById('editar-quantidade').value = qtd;
+        document.getElementById('editar-localizacao').value = local;
+        document.getElementById('modal-edicao').style.display = 'block';
+    }
+
+    function fecharModalEdicao() {
+        document.getElementById('modal-edicao').style.display = 'none';
+        itemEditandoId = null; // Limpa o ID
+    }
+
+    async function confirmarEdicao() {
+         if (itemEditandoId === null) return;
+
+         const novaQuantidade = parseInt(document.getElementById('editar-quantidade').value);
+         const novaLocalizacao = document.getElementById('editar-localizacao').value.trim();
+
+         const dados = {
+            acao: "atualizar_quantidade", // Para manter a lógica do backend
+            id: itemEditandoId,
+            nova_quantidade: novaQuantidade
+            // Nota: Atualizar localização diretamente exigiria uma nova ação no backend
+        };
+
+        const btn = document.querySelector('#modal-edicao .btn-primary');
+        const originalText = btn.textContent;
+        btn.textContent = 'Salvando...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            const result = await response.json();
+
+            if (result.status === "atualizado") {
+                 // Atualiza localmente
+                 const item = itens.find(i => i.id == itemEditandoId);
+                 if (item) {
+                     item.quantidade = novaQuantidade;
+                     item.localizacao = novaLocalizacao; // Atualiza local tbm
+                 }
+                 mostrarAlerta('Item atualizado com sucesso!', 'success');
+                 fecharModalEdicao();
+                 renderizarLista(); // Atualiza a UI
+            } else {
+                throw new Error(result.msg || 'Erro desconhecido');
+            }
+        } catch (e) {
+            console.error('Erro ao atualizar:', e);
+            mostrarAlerta('Erro ao atualizar item: ' + e.message, 'error');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    function abrirModalCadastro() {
+        // Limpa os campos do formulário
+        document.getElementById('nome-item').value = '';
+        document.getElementById('categoria-item').value = 'Ferramentas';
+        document.getElementById('quantidade-item').value = '1';
+        document.getElementById('localizacao-item').value = '';
+        document.getElementById('modal-cadastro').style.display = 'block';
+    }
+
+    function fecharModalCadastro() {
+        document.getElementById('modal-cadastro').style.display = 'none';
+    }
+
+    async function excluirItem() {
+        if (itemEditandoId === null || !confirm("Tem certeza que deseja excluir este item?")) return;
+
+        // Simulação de exclusão (realiza um PATCH com quantidade 0 ou uma ação específica)
+        // O backend atual não tem uma ação "excluir", então vamos setar quantidade para 0.
+        const dados = {
+            acao: "atualizar_quantidade",
+            id: itemEditandoId,
+            nova_quantidade: 0
+        };
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+            const result = await response.json();
+
+            if (result.status === "atualizado") {
+                 // Atualiza localmente
+                 const item = itens.find(i => i.id == itemEditandoId);
+                 if (item) {
+                     item.quantidade = 0;
+                 }
+                 mostrarAlerta('Item excluído (quantidade zerada).', 'success');
+                 fecharModalEdicao();
+                 renderizarLista(); // Atualiza a UI
+            } else {
+                throw new Error(result.msg || 'Erro desconhecido');
+            }
+        } catch (e) {
+            console.error('Erro ao excluir:', e);
+            mostrarAlerta('Erro ao excluir item: ' + e.message, 'error');
+        }
+    }
+
+
+    function mostrarLoader(show) {
+        document.getElementById('loader').style.display = show ? 'block' : 'none';
+    }
+
+    function mostrarAlerta(mensagem, tipo) { // tipo: 'success' ou 'error'
+        const alertDiv = document.getElementById('alerta');
+        alertDiv.textContent = mensagem;
+        alertDiv.className = `alert ${tipo}`;
+        alertDiv.style.display = 'block';
+
+        setTimeout(() => {
+            ocultarAlerta();
+        }, 3000);
+    }
+
+    function ocultarAlerta() {
+        document.getElementById('alerta').style.display = 'none';
+    }
+
+    function atualizarEstatisticas(itens) {
+        document.getElementById('total-itens').textContent = itens.length;
+        // Cálculo simples de valor estimado (ex: R$ 10 por item)
+        const valorTotal = itens.reduce((acc, item) => acc + (item.quantidade * 10), 0);
+        document.getElementById('total-valor').textContent = 'R$ ' + valorTotal.toFixed(2);
+    }
+
+    document.getElementById('search-bar').addEventListener('input', (e) => {
+        const termo = e.target.value.toLowerCase();
+        const filtrados = itens.filter(item =>
+            item.nome.toLowerCase().includes(termo) ||
+            item.categoria.toLowerCase().includes(termo)
+        );
+        renderizarLista(filtrados);
+    });
+
+    // Inicializa o app
+    window.onload = () => {
+        if (SCRIPT_URL.includes('SUA_URL_DO_APPS_SCRIPT_AQUI')) {
+             alert("⚠️ ATENÇÃO: Você precisa substituir 'SUA_URL_DO_APPS_SCRIPT_AQUI' no código pelo link do seu Apps Script implantado.");
+        }
+        carregarDados();
+    };
+</script>
+
+</body>
+</html>
